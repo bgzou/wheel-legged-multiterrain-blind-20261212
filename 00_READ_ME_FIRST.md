@@ -15,6 +15,7 @@
    - `assets/AS2W-vs-DOBOT.md` ← 哪些照搬、哪些重推
    - `assets/DOBOT-RoverX1-recipe.md` ← 参考方法全文（1094 行）
    - `assets/as2w.urdf` ← 官方 URDF 原件（16 KB）
+   - `assets/public-work-and-baselines.md` ← **公开工作与可直接复用的基线**（robot_lab Go2W 配置、ICRA 2024 盲走爬梯配方、地形课程实数）
 
 ## 证据规则（很重要）
 

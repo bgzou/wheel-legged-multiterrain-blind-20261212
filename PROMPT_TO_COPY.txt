@@ -1,6 +1,6 @@
-你是轮足机器人强化学习方向的训练负责人。请阅读这个公开仓库，然后交付一份完整的 AS2-W 多地形盲走端到端训练书。
+你是轮足机器人强化学习方向的训练负责人。请阅读这个公开仓库，然后交付一份完整的「轮足机器人多地形盲走」端到端训练书。
 
-仓库：https://github.com/bgzou/as2w-blind-locomotion-plan-20261212
+仓库：https://github.com/bgzou/wheel-legged-multiterrain-blind-20261212
 
 阅读顺序：
 1. 00_READ_ME_FIRST.md（2 分钟，证据规则）
@@ -8,17 +8,19 @@
 3. 02_CONTEXT_BRIEF.md（背景、服务器环境、上一轮为什么失败）
 4. 03_EVIDENCE_MAP.md（哪些是事实、哪些是推断）
 5. 04_OPEN_QUESTIONS.md（18 个必须拍板的问题 + 我们的默认值）
-6. assets/AS2W-hardware.md（构型事实，权威）
-7. assets/AS2W-vs-DOBOT.md（哪些照搬、哪些重推）
-8. assets/DOBOT-RoverX1-recipe.md（参考方法全文）
-9. assets/as2w.urdf（官方 URDF 原件）
+6. assets/AS2W-hardware.md（机器人构型事实，权威）
+7. assets/public-work-and-baselines.md（公开工作与可直接复用的基线：robot_lab 的 16-DoF 轮足 IsaacLab 配置、ICRA 2024 盲走爬梯配方、地形课程实数）
+8. assets/AS2W-vs-DOBOT.md（哪些照搬、哪些重推）
+9. assets/DOBOT-RoverX1-recipe.md（参考方法全文）
+10. assets/as2w.urdf（官方 URDF 原件）
 
 核心要求：
 - 目标平台固定：IsaacLab 28.0.0 + Isaac Sim 6.2.0 + torch 2.11.0+cu130，单卡 L40 46 GB。
+- 优先复用已有开源实现（robot_lab 的 Go2W 配置、IsaacLab 官方地形课程、ICRA 2024 的盲走配方），不要从零发明。
 - 按 01_PROMPT_FOR_GPT.md 的 D1–D8 八节输出，一次给全。
 - 所有数字必须具体（权重、缩放、阈值、维度），不确定的标【待核对】并给默认值+依据。
-- 不要照抄 DOBOT 的参数当 AS2-W 的事实；两家平台质量/限位/力矩都不同。
+- 不要照抄参考机型的参数当本机的事实；两平台质量/限位/力矩不同（本机腿力矩更大、髋行程更窄、轮力矩更小、轮速上限更高）。
 - 不要建议复用同事的自定义训练栈（已验证失败），只把它的失败模式当风险清单。
-- 必须正面解决三个已知瓶颈：姿态不塌（不要深蹲换高度）、后轮抬升不足、轮速必须限到 7.56 rad/s。
+- 必须正面解决三个已知瓶颈：姿态不塌（不要深蹲换高度）、后轮抬升不足、轮速必须显式限幅。
 
 如果你认为任务书里有前提错误，在开头用不超过 10 行指出，然后仍然给出完整方案。

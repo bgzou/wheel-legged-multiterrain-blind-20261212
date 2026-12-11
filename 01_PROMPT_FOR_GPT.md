@@ -48,6 +48,8 @@
 
 **AS2-W 与它是同构平台（16 DoF，同样混合动作）**，所以骨架可迁移；差异见 §2.2。
 
+> 另有调研汇总 `assets/public-work-and-baselines.md`：其中 `fan-ziqi/robot_lab` 已有 16-DoF 轮足的 IsaacLab 完整配置（Go2W），ICRA 2024 论文（arXiv:2402.06143）给出了「轮足 + 盲走 + 爬台阶」的现成配方与消融数字。**优先复用，不要重新发明。**
+
 ### 1.3 同事已做过的尝试（失败模式，必须规避）
 
 `https://github.com/YuTaoV5/as2w-stair`：从官方运控反推 shaping 的手工课程，结论是
