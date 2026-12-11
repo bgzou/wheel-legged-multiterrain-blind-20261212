@@ -1,26 +1,50 @@
-你是轮足机器人强化学习方向的训练负责人。请阅读这个公开仓库，然后交付一份完整的「轮足机器人多地形盲走」端到端训练书。
+你是轮足机器人强化学习方向的训练负责人。请先自己联网做深度调研，再阅读这个公开仓库，最后交付一份「本地编码 agent 能直接照做」的完整训练方案。
 
 仓库：https://github.com/bgzou/wheel-legged-multiterrain-blind-20261212
 
-阅读顺序：
-1. 00_READ_ME_FIRST.md（2 分钟，证据规则）
-2. 01_PROMPT_FOR_GPT.md（正式任务书，你的任务全部在这里）
-3. 02_CONTEXT_BRIEF.md（背景、服务器环境、上一轮为什么失败）
-4. 03_EVIDENCE_MAP.md（哪些是事实、哪些是推断）
-5. 04_OPEN_QUESTIONS.md（18 个必须拍板的问题 + 我们的默认值）
-6. assets/AS2W-hardware.md（机器人构型事实，权威）
-7. assets/public-work-and-baselines.md（公开工作与可直接复用的基线：robot_lab 的 16-DoF 轮足 IsaacLab 配置、ICRA 2024 盲走爬梯配方、地形课程实数）
-8. assets/AS2W-vs-DOBOT.md（哪些照搬、哪些重推）
-9. assets/DOBOT-RoverX1-recipe.md（参考方法全文）
-10. assets/as2w.urdf（官方 URDF 原件）
+=== 第一步：你必须自己调研（不要只用我的资料）===
+按 01_PROMPT_FOR_GPT.md §0.3 的六个面（R1–R6）检索，每条结论带 URL：
+R1 近三年轮足 RL locomotion 的论文（标题/会议/年份/arXiv/开源与否/动作空间与轮控制方式）
+R2 四足与轮足的盲走 + 特权信息蒸馏（非对称 AC、height scan 只给 critic 的具体配置、消融数字）
+R3 IsaacLab 28.0.0 的真实 API 与模板（ManagerBasedRLEnvCfg、ArticulationCfg、URDF→USD、HeightScanner、
+   地形课程、JointPositionActionCfg / JointVelocityActionCfg、RslRlOnPolicyRunnerCfg 的实际字段名——
+   对官方文档或源码核对，不要凭记忆写）
+R4 同类平台的现成配置（如 fan-ziqi/robot_lab 的 Go2-W/B2-W、unitree_rl_gym、unitree_rl_lab、unitree_mujoco）
+R5 轮足 sim2real 已知坑（轮-台阶摩擦过高导致"轮缘卡棱"假技能、控制延迟、轮速观测归一化、髋关节发热、动作带宽）
+R6 楼梯/多地形课程的成功阈值（台阶高/踏面宽可行范围、升级判据、课程停滞处理）
 
-核心要求：
-- 目标平台固定：IsaacLab 28.0.0 + Isaac Sim 6.2.0 + torch 2.11.0+cu130，单卡 L40 46 GB。
-- 优先复用已有开源实现（robot_lab 的 Go2W 配置、IsaacLab 官方地形课程、ICRA 2024 的盲走配方），不要从零发明。
-- 按 01_PROMPT_FOR_GPT.md 的 D1–D8 八节输出，一次给全。
-- 所有数字必须具体（权重、缩放、阈值、维度），不确定的标【待核对】并给默认值+依据。
-- 不要照抄参考机型的参数当本机的事实；两平台质量/限位/力矩不同（本机腿力矩更大、髋行程更窄、轮力矩更小、轮速上限更高）。
-- 不要建议复用同事的自定义训练栈（已验证失败），只把它的失败模式当风险清单。
-- 必须正面解决三个已知瓶颈：姿态不塌（不要深蹲换高度）、后轮抬升不足、轮速必须显式限幅。
+=== 第二步：核对平台事实（不要照抄我的整理）===
+去官方 unitree_ros 的 as2w_description 抓 as2w.urdf 原文，核对：
+关节数量与命名、髋/大腿/小腿限位与力矩、轮关节（continuous）的力矩与速度上限、
+各 link 质量与总质量、轴距/轮距/腿长/轮半径、是否存在官方 MJCF / 官方 RL 代码 / 官方 nominal 姿态。
+发现与我方 assets/AS2W-hardware.md 不一致，以 URDF 为准并指出我方哪里错了。
 
-如果你认为任务书里有前提错误，在开头用不超过 10 行指出，然后仍然给出完整方案。
+=== 第三步：读仓库 ===
+阅读顺序：00_READ_ME_FIRST.md → 01_PROMPT_FOR_GPT.md（正式任务书）→ 02_CONTEXT_BRIEF.md
+→ 03_EVIDENCE_MAP.md → 04_OPEN_QUESTIONS.md → 05_GLOSSARY.md
+→ assets/AS2W-hardware.md → assets/public-work-and-baselines.md → assets/AS2W-vs-DOBOT.md
+→ assets/DOBOT-RoverX1-recipe.md → assets/as2w.urdf
+
+=== 第四步：按 D0–D10 一次给全 ===
+D0 调研报告（R1–R6 六张表，每行带 URL）
+D1 训练阶段 M0–M4（含单卡 L40 的 GPU 小时估算与量化通过门）
+D2 观测与特权信息（逐项维度/缩放/噪声/历史帧，合计；部署拿不到的量怎么近似）
+D3 动作与执行器（a=1.0 能推出物理量；与部署 alpha=0.60 自洽；Kp/Kd/力矩/速度/armature）
+D4 奖励函数（表格：公式/权重/作用/量级理由；必须处理姿态不塌、后轮抬升、轮地滚动/侧滑/空转）
+D5 地形与课程（参数、比例、网格、升降级判据）
+D6 域随机化与终止（含电机延迟/带宽）
+D7 评测与验收（held-out 协议、指标定义、每段通过门、证据文件清单）
+D8 IsaacLab 实现规格（文件级：路径 + 真实字段名的代码片段 + 依赖关系 + 任务注册）
+D9 执行包（本地 agent 照着做）：文件清单、M0–M4 的 bash 命令、每步验收与期望值、失败回退、
+   一键自检脚本、常数抄写表
+D10 自检与不确定性（核对过什么、没核实只能默认什么、最不确定的三个决策怎么最快证伪）
+
+=== 硬要求 ===
+- 平台固定 IsaacLab 28.0.0 + Isaac Sim 6.2.0 + torch 2.11.0+cu130，单卡 L40 46 GB；不要双卡方案。
+- 优先复用已有开源实现，不要从零发明；但要说明为什么适合本平台。
+- 所有数字必须具体（权重/缩放/阈值/维度）；不确定标【待核对】+ 默认值 + 依据。
+- 不要照抄参考机型参数；本平台腿力矩更大、髋行程更窄、轮力矩更小、轮速上限更高。
+- 不要复用我方上一轮的自定义训练栈，只把它的失败模式当风险清单。
+- 必须正面解决：姿态不塌、后轮抬升、轮速限幅、膝不能伸直带来的自洽问题。
+- 与自己调研结果冲突时，显式指出冲突并裁决。
+- 若认为任务书前提有误，开头用 ≤10 行指出，然后仍给出完整方案。
